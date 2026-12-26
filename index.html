@@ -15,7 +15,7 @@ button:active{transform:translateY(4px);box-shadow:none}button:focus-visible{out
 .row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.row button{flex:1;min-width:130px}
 .pick button{opacity:.45}.pick button.on{opacity:1;outline:4px solid var(--ink)}
 .ans{display:grid;gap:12px;margin-top:14px}.ans button{text-align:left}
-.ans button:disabled{cursor:default;opacity:.4}.ans .ok{opacity:1;background:#17803d}.ans .no{opacity:1;background:#b3261e}
+.ans button:disabled{cursor:default;opacity:.4}.ans .ok{opacity:1;background:#17803d!important;outline:4px solid #7dffa8}.ans .no{opacity:1;background:#b3261e!important}
 .bar{height:14px;background:var(--card);border-radius:9px;overflow:hidden}.bar b{display:block;height:100%;background:#ffb300}
 .top{display:flex;justify-content:space-between;margin:8px 0}.soft{color:var(--soft)}
 .conf{position:fixed;top:-12px;width:10px;height:14px;animation:f 1.6s linear forwards;pointer-events:none}@keyframes f{to{transform:translateY(105vh) rotate(700deg)}}
@@ -96,7 +96,7 @@ lines.forEach(([c,title,s,w],n)=>{
 if(stems[N(title+w.slice(0,-2).join(' '))].size<2)add(c,title+' — Hoàn thành câu: “'+w.slice(0,-2).join(' ')+' …”',w.slice(-2).join(' '),tails);
 if(n%2===0)add(c,title+' — Câu này bắt đầu thế nào: “… '+w.slice(2).join(' ')+'”',w.slice(0,2).join(' '),heads);
 const other=tails[(n+7)%tails.length],fake=n%2&&other!==w.slice(-2).join(' ');
-tf(title+' có câu: “'+(fake?w.slice(0,-2).join(' ')+' '+other:s)+'”',!fake)});
+tf((title.endsWith('?')?'Trong câu trả lời cho “'+title+'” có đoạn: “':title+' có câu: “')+(fake?w.slice(0,-2).join(' ')+' '+other:s)+'”',!fake)});
 D.qa.forEach(([q,a],n)=>{tf('Hỏi: “'+q+'” Thưa: “'+a+'”',true);tf('Hỏi: “'+q+'” Thưa: “'+as[(n+5)%as.length]+'”',false)});
 segs.forEach(([name,o])=>o.forEach((s,i)=>{if(count(s)>1||i%2)return;add('k','Câu nào dưới đây thuộc '+name+'? (câu số '+(i+1)+' của kinh)',s,all.filter(x=>!o.includes(x)))}));
 `Phụng vụ do ai chính thức cử hành?|Hội Thánh|Nhà trường|Gia đình|Chính quyền
@@ -138,7 +138,7 @@ const card=el('div',null,'card'),ans=el('div',null,'ans'),fb=el('p');fb.setAttri
 const opts=x.cat==='ds'?['✅ Đúng','❌ Sai']:sh([x.right,...x.w]);opts.forEach((o,n)=>ans.append(btn(o,e=>{const ok=o===x.right;[...ans.children].forEach((b,k)=>{b.disabled=true;if(opts[k]===x.right)b.className='ok'});clearInterval(timer);if(!ok){e.currentTarget.className='no';wrong.push(x);streak=0}else{score++;streak++;party(24)}beep(ok);
 fb.textContent=ok?'🎉 Giỏi quá! Em trả lời đúng rồi.':'💪 Chưa đúng. Đáp án là ô màu xanh, em đọc lại nhé!';
 const nx=btn(i+1<list.length?'Câu tiếp theo':'Xem kết quả',()=>{++i<list.length?show():end()});card.append(nx);nx.focus()},cols[n])));
-m.append(top,bar,el('p',''),card,btn('Về trang đầu',home,'#56618f'));scrollTo(0,0);clearInterval(timer);if(limit){let s=limit;const c=el('h2','⏱ '+s+' giây');card.prepend(c);timer=setInterval(()=>{c.textContent='⏱ '+(--s)+' giây';if(s>0)return;clearInterval(timer);[...ans.children].forEach((b,k)=>{b.disabled=true;if(opts[k]===x.right)b.className='ok'});wrong.push(x);streak=0;fb.textContent='⏰ Hết giờ! Đáp án là ô màu xanh.';card.append(btn(i+1<list.length?'Câu tiếp theo':'Xem kết quả',()=>{++i<list.length?show():end()}))},1000)}}
+m.append(top,bar,el('p',''),card,el('p',''),btn('Về trang đầu',home,'#56618f'));scrollTo(0,0);clearInterval(timer);if(limit){let s=limit;const c=el('h2','⏱ '+s+' giây');card.prepend(c);timer=setInterval(()=>{c.textContent='⏱ '+(--s)+' giây';if(s>0)return;clearInterval(timer);[...ans.children].forEach((b,k)=>{b.disabled=true;if(opts[k]===x.right)b.className='ok'});wrong.push(x);streak=0;fb.textContent='⏰ Hết giờ! Đáp án là ô màu xanh.';card.append(btn(i+1<list.length?'Câu tiếp theo':'Xem kết quả',()=>{++i<list.length?show():end()}))},1000)}}
 function end(){m.innerHTML='';const p=score/list.length,card=el('div',null,'card');
 card.append(el('h1',p>=.9?'🏆 Xuất sắc!':p>=.7?'🌟 Giỏi lắm!':p>=.5?'😊 Khá tốt!':'🌱 Cố lên nhé!'),el('h2','Em đúng '+score+'/'+list.length+' câu'));
 const r=el('div',null,'row');if(wrong.length)r.append(btn('Làm lại câu sai ('+wrong.length+')',()=>start(sh(wrong)),'#c4314b'));r.append(btn('Chơi lượt mới',home));card.append(r);m.append(card);if(p>=.7)party(90)}
